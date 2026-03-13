@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiết kế và So sánh các "Bản vẽ" Thuật toán</title>
+    <!-- Nhúng Tailwind CSS để định dạng giao diện -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Nhúng thư viện icon Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Hiệu ứng chuyển động mượt mà khi đổi trang */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-indigo-200">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white p-6 shadow-md border-b-4 border-indigo-500">
+        <div class="max-w-6xl mx-auto flex items-center gap-4">
+            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                <i data-lucide="git-merge" class="w-8 h-8 text-indigo-400"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Thiết kế và So sánh các "Bản vẽ" Thuật toán</h1>
+                <p class="text-slate-400 font-mono text-sm mt-1">Môn học: Tin học (Lớp 4)</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto p-4 md:p-8 flex flex-col md:flex-row gap-8 mt-2">
+        
+        <!-- Sidebar Navigation -->
+        <div class="w-full md:w-1/3 lg:w-1/4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-8">
+                <div class="bg-slate-50 p-4 border-b border-slate-200 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-700 uppercase text-xs tracking-wider">Tiến trình học tập</h3>
+                    <span id="step-counter" class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded-full">
+                        1 / 4
+                    </span>
+                </div>
+                <nav id="sidebar-nav" class="p-3 space-y-1">
+                    <!-- Các nút menu sẽ được render bằng JavaScript -->
+                </nav>
+            </div>
+        </div>
+
+        <!-- Content Viewer -->
+        <div class="w-full md:w-2/3 lg:w-3/4 flex flex-col min-h-[550px]">
+            <div id="main-content" class="bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-slate-200 flex-grow fade-in">
+                <!-- Nội dung bài học sẽ hiển thị ở đây -->
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between mt-6">
+                <button id="btn-prev" class="px-6 py-3 rounded-xl font-bold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shadow-sm">
+                    Bước trước
+                </button>
+                
+                <button id="btn-next" class="px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5">
+                    Bước tiếp theo
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript xử lý logic -->
+    <script>
+        // Dữ liệu nội dung bài học
+        const LESSON_STEPS = [
+            {
+                id: 0,
+                title: "Tổng quan Bài học",
+                icon: "book-open",
+                content: `
+                    <div class="space-y-6 text-slate-700">
+                        <h2 class="text-2xl font-bold text-indigo-700">Mục tiêu bài học (MTB)</h2>
+                        <p class="text-lg">Sau khi hoàn thành bài học này, học sinh có năng lực:</p>
+                        <div class="bg-indigo-50 p-6 rounded-xl border-l-4 border-indigo-500 shadow-sm">
+                            <ul class="list-disc pl-5 space-y-3 text-indigo-900 font-medium text-lg">
+                                <li><strong>Đề xuất</strong> được ít nhất hai cách tiếp cận (thuật toán) khác nhau để giải quyết một vấn đề di chuyển phức tạp.</li>
+                                <li><strong>Mô hình hóa</strong> được một thuật toán bằng cách sử dụng các ký hiệu chuẩn của lưu đồ (flowchart).</li>
+                                <li><strong>Biểu diễn</strong> được một thuật toán bằng cách sử dụng cú pháp đơn giản của mã giả (pseudocode).</li>
+                                <li><strong>So sánh</strong> được hai thuật toán đã mô hình hóa dựa trên các tiêu chí cụ thể (ví dụ: số bước, độ phức tạp của các quyết định).</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-amber-50 p-5 rounded-xl border border-amber-200 mt-6 flex gap-4 items-start">
+                            <div class="bg-amber-100 p-2 rounded-lg text-amber-600">
+                                <i data-lucide="cpu" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-amber-800 text-lg">Ví dụ xuyên suốt bài học:</h3>
+                                <p class="text-amber-900 mt-1">Chúng ta sẽ sử dụng bài toán <strong>"Tìm đường đi từ Lớp học đến Thư viện"</strong> làm ví dụ minh họa qua từng bước 1, 2, 3 và 4 để thấy rõ quá trình phân tích không gian và thiết kế thuật toán di chuyển.</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 1,
+                title: "1. Khái niệm Thuật toán",
+                icon: "cpu",
+                content: `
+                    <div class="space-y-6 text-slate-700">
+                        <h2 class="text-2xl font-bold text-blue-700">Định nghĩa & Cách tiếp cận</h2>
+                        
+                        <div class="space-y-2">
+                            <h3 class="text-xl font-bold text-slate-800 border-b pb-2">Định nghĩa:</h3>
+                            <p class="text-lg leading-relaxed bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <strong>Thuật toán (Algorithm)</strong> là một tập hợp hữu hạn các bước hướng dẫn logic, tuần tự để giải quyết một vấn đề cụ thể.
+                            </p>
+                        </div>
+
+                        <div class="space-y-4 mt-6">
+                            <h3 class="text-xl font-bold text-slate-800 border-b pb-2">Ví dụ minh họa: Phân tích lộ trình đến Thư viện</h3>
+                            <p>Để di chuyển từ Lớp học đến Thư viện, ta có hai cách tiếp cận (hai thuật toán):</p>
+                            
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="bg-rose-50 p-4 rounded-xl border border-rose-200">
+                                    <p class="font-bold text-rose-800 mb-2">Thuật toán A: Cấu trúc Tuyến tính</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-rose-900">
+                                        <li>Bước 1: Đi thẳng theo Hành lang chính.</li>
+                                        <li>Bước 2: Rẽ phải ở góc cầu thang.</li>
+                                        <li>Bước 3: Đi thẳng vào Thư viện.</li>
+                                        <li><em>(Chỉ biết đi đúng một đường duy nhất)</em></li>
+                                    </ul>
+                                </div>
+                                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+                                    <p class="font-bold text-emerald-800 mb-2">Thuật toán B: Rẽ nhánh có Điều kiện</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-emerald-900">
+                                        <li>Bước 1: Đi dọc theo Hành lang chính.</li>
+                                        <li>Bước 2: <strong>Nếu</strong> hành lang đang lau sàn (trơn trượt) <strong>Thì</strong> đi vòng qua Sân trường.</li>
+                                        <li>Bước 3: <strong>Nếu không thì</strong> tiếp tục đi thẳng Hành lang chính đến Thư viện.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                title: "2. Mô hình hóa Lưu đồ",
+                icon: "git-branch",
+                content: `
+                    <div class="space-y-6 text-slate-700">
+                        <h2 class="text-2xl font-bold text-emerald-700">Trực quan hóa bằng Lưu đồ (Flowchart)</h2>
+                        <p class="text-lg"><strong>Lưu đồ</strong> là mô hình biểu diễn thuật toán bằng các ký hiệu hình học chuẩn (Standard Symbols).</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-center">
+                            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center">
+                                <div class="w-24 h-10 border-2 border-rose-500 rounded-[50px] flex items-center justify-center bg-rose-50 mb-3">
+                                    <span class="text-rose-700 font-bold text-xs">Hình Oval</span>
+                                </div>
+                                <p class="font-bold text-slate-800">Thiết bị đầu cuối</p>
+                                <p class="text-sm text-slate-600 mt-1">Bắt đầu / Kết thúc</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center">
+                                <div class="w-24 h-10 border-2 border-blue-500 flex items-center justify-center bg-blue-50 mb-3">
+                                    <span class="text-blue-700 font-bold text-xs">Hình Chữ nhật</span>
+                                </div>
+                                <p class="font-bold text-slate-800">Khối Xử lý</p>
+                                <p class="text-sm text-slate-600 mt-1">Hành động tính toán / Thực thi</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center">
+                                <div class="w-16 h-16 border-2 border-amber-500 rotate-45 flex items-center justify-center bg-amber-50 mb-3 mt-1">
+                                    <span class="-rotate-45 text-amber-700 font-bold text-[10px]">Hình Thoi</span>
+                                </div>
+                                <p class="font-bold text-slate-800 mt-2">Khối Quyết định</p>
+                                <p class="text-sm text-slate-600 mt-1">Kiểm tra điều kiện (Đúng/Sai)</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-100 p-6 rounded-xl mt-6 border border-slate-300 flex flex-col items-center">
+                            <h3 class="font-bold text-slate-800 mb-4 w-full text-left">Ví dụ minh họa: Lưu đồ Di chuyển đến Thư viện (Thuật toán B)</h3>
+                            
+                            <div class="flex flex-col items-center space-y-2">
+                                <div class="w-32 py-2 border-2 border-rose-500 rounded-[50px] bg-rose-100 text-center font-bold text-rose-800 text-sm shadow-sm">BẮT ĐẦU</div>
+                                <i data-lucide="arrow-down" class="text-slate-400 w-5 h-5"></i>
+                                <div class="w-40 py-2 border-2 border-blue-500 bg-blue-100 text-center font-bold text-blue-800 text-sm shadow-sm">Quan sát hành lang</div>
+                                <i data-lucide="arrow-down" class="text-slate-400 w-5 h-5"></i>
+                                
+                                <div class="relative w-48 h-24 flex items-center justify-center mt-2 mb-2">
+                                    <div class="absolute w-24 h-24 border-2 border-amber-500 bg-amber-100 rotate-45 shadow-sm"></div>
+                                    <span class="relative z-10 font-bold text-amber-900 text-sm text-center">Sàn có đang<br/>lau không?</span>
+                                </div>
+
+                                <div class="flex gap-16 mt-2 relative w-full justify-center">
+                                    <!-- Nhánh ĐÚNG -->
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-emerald-600 font-bold text-xs mb-1">ĐÚNG</span>
+                                        <i data-lucide="arrow-down" class="text-slate-400 w-5 h-5 mb-2"></i>
+                                        <div class="w-32 py-2 border-2 border-blue-500 bg-blue-100 text-center font-bold text-blue-800 text-sm shadow-sm">Đi vòng qua sân</div>
+                                    </div>
+
+                                    <!-- Nhánh SAI -->
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-rose-600 font-bold text-xs mb-1">SAI</span>
+                                        <i data-lucide="arrow-down" class="text-slate-400 w-5 h-5 mb-2"></i>
+                                        <div class="w-32 py-2 border-2 border-blue-500 bg-blue-100 text-center font-bold text-blue-800 text-sm shadow-sm">Đi thẳng tiếp</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-center w-full mt-2">
+                                    <i data-lucide="arrow-down" class="text-slate-400 w-5 h-5"></i>
+                                </div>
+                                <div class="w-32 py-2 border-2 border-rose-500 rounded-[50px] bg-rose-100 text-center font-bold text-rose-800 text-sm shadow-sm">KẾT THÚC<br/><span class="text-[10px]">(Đến Thư viện)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                title: "3. Cú pháp Mã giả",
+                icon: "code",
+                content: `
+                    <div class="space-y-6 text-slate-700">
+                        <h2 class="text-2xl font-bold text-purple-700">Biểu diễn bằng Mã giả (Pseudocode)</h2>
+                        <p class="text-lg">
+                            <strong>Mã giả</strong> là công cụ trung gian, sử dụng ngôn ngữ cấu trúc chặt chẽ thay vì vẽ hình học, giúp chuẩn bị trước khi viết mã lập trình thật.
+                        </p>
+                        
+                        <div class="bg-slate-900 text-slate-300 p-6 rounded-xl font-mono text-base shadow-lg leading-loose border-l-4 border-purple-500 mt-6 overflow-x-auto">
+                            <p class="text-slate-400 text-sm mb-4 border-b border-slate-700 pb-2">/* Ví dụ minh họa: Mã giả Tìm đường đến Thư viện (Thuật toán B) */</p>
+                            <p class="text-pink-400 font-bold">BẮT ĐẦU</p>
+                            <p class="ml-4 text-blue-300">Thực hiện lệnh: <span class="text-white">Quan_Sat_Hanh_Lang()</span></p>
+                            
+                            <p class="ml-4 mt-2 text-amber-400 font-bold">NẾU <span class="text-white font-normal">(San_Nha == DANG_LAU_UOT)</span> THÌ:</p>
+                            <p class="ml-8 text-emerald-300 italic">/* Nhánh ĐÚNG (Có vật cản/nguy hiểm) */</p>
+                            <p class="ml-8 text-blue-300">Thực hiện lệnh: <span class="text-white">Di_Vong_Qua_San_Truong()</span></p>
+                            
+                            <p class="ml-4 mt-2 text-amber-400 font-bold">NẾU KHÔNG THÌ:</p>
+                            <p class="ml-8 text-emerald-300 italic">/* Nhánh SAI (Đường an toàn) */</p>
+                            <p class="ml-8 text-blue-300">Thực hiện lệnh: <span class="text-white">Tiep_Tuc_Di_Thang()</span></p>
+                            
+                            <p class="ml-4 mt-2 text-pink-400 font-bold">KẾT THÚC_NẾU</p>
+                            <p class="ml-4 text-blue-300">Thực hiện lệnh: <span class="text-white">Vao_Cua_Thu_Vien()</span></p>
+                            <p class="text-pink-400 font-bold mt-2">KẾT THÚC</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                title: "4. Đánh giá & So sánh",
+                icon: "bar-chart-2",
+                content: `
+                    <div class="space-y-6 text-slate-700">
+                        <h2 class="text-2xl font-bold text-teal-700">Đánh giá Tính Tối Ưu</h2>
+                        <p class="text-lg">
+                            Để xác định <strong>thuật toán tối ưu</strong>, ta dựa vào các <strong>tiêu chí đánh giá định lượng</strong>. Cùng so sánh hai thuật toán Tìm đường.
+                        </p>
+                        
+                        <div class="overflow-x-auto mt-6">
+                            <table class="w-full text-left border-collapse bg-white shadow-sm rounded-lg overflow-hidden border border-slate-200">
+                                <thead>
+                                    <tr class="bg-teal-600 text-white">
+                                        <th class="p-4 font-bold border-r border-teal-500">Tiêu chí Đánh giá</th>
+                                        <th class="p-4 font-bold border-r border-teal-500">Thuật toán A<br/><span class="text-teal-200 text-sm font-normal">(Chỉ đi hành lang)</span></th>
+                                        <th class="p-4 font-bold">Thuật toán B<br/><span class="text-teal-200 text-sm font-normal">(Quan sát & Rẽ nhánh)</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-slate-200">
+                                        <td class="p-4 font-bold text-slate-800 bg-slate-50">Cấu trúc rẽ nhánh</td>
+                                        <td class="p-4 text-slate-700">0 nhánh (Tuyến tính)</td>
+                                        <td class="p-4 text-slate-700">1 nhánh (Kiểm tra an toàn)</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-200">
+                                        <td class="p-4 font-bold text-slate-800 bg-slate-50">Khoảng cách di chuyển</td>
+                                        <td class="p-4 text-emerald-600 font-bold">Ngắn nhất (Đi đường thẳng)</td>
+                                        <td class="p-4 text-rose-600 font-bold">Dài hơn (Nếu phải đi vòng)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4 font-bold text-slate-800 bg-slate-50">Xử lý rủi ro (Độ tin cậy)</td>
+                                        <td class="p-4 text-rose-600 font-bold">Kém (Dễ trượt ngã hoặc bị kẹt)</td>
+                                        <td class="p-4 text-emerald-600 font-bold">Rất Tốt (Đảm bảo đến đích an toàn)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="bg-teal-50 p-5 rounded-xl border-l-4 border-teal-500 mt-6 shadow-sm">
+                            <p class="text-lg text-teal-900">
+                                <strong>Kết luận học thuật:</strong> Thuật toán B <strong>tối ưu hơn</strong> vì nó sử dụng khối quyết định (Decision) để xử lý chướng ngại vật trong không gian, ưu tiên <em>độ an toàn</em> và <em>tính linh hoạt</em> dù quãng đường có thể xa hơn.
+                            </p>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let activeStep = 0;
+
+        // Các thành phần DOM
+        const sidebarNav = document.getElementById('sidebar-nav');
+        const mainContent = document.getElementById('main-content');
+        const stepCounter = document.getElementById('step-counter');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        // Hàm render thanh sidebar bên trái
+        function renderSidebar() {
+            sidebarNav.innerHTML = LESSON_STEPS.map((step, index) => {
+                const isActive = activeStep === index;
+                const isCompleted = activeStep > index;
+                
+                let btnClass = isActive 
+                    ? 'bg-indigo-600 text-white font-medium shadow-md' 
+                    : isCompleted 
+                        ? 'text-slate-600 hover:bg-slate-100'
+                        : 'text-slate-400 hover:bg-slate-50';
+                
+                let iconClass = isActive 
+                    ? 'bg-indigo-500 text-white' 
+                    : isCompleted 
+                        ? 'bg-emerald-100 text-emerald-600' 
+                        : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200';
+
+                let iconHtml = isCompleted 
+                    ? `<i data-lucide="check-circle-2" class="w-5 h-5"></i>` 
+                    : `<i data-lucide="${step.icon}" class="w-5 h-5"></i>`;
+
+                return `
+                    <button onclick="goToStep(${index})" class="w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left group ${btnClass}">
+                        <div class="p-2 rounded-lg transition-colors ${iconClass}">
+                            ${iconHtml}
+                        </div>
+                        <span class="text-sm font-bold">${step.title}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Hàm render nội dung chính
+        function renderContent() {
+            // Xóa class fade-in để reset animation
+            mainContent.classList.remove('fade-in');
+            
+            // Ép trình duyệt reflow để áp dụng lại animation
+            void mainContent.offsetWidth; 
+            
+            mainContent.innerHTML = LESSON_STEPS[activeStep].content;
+            mainContent.classList.add('fade-in');
+            stepCounter.innerText = `${activeStep + 1} / ${LESSON_STEPS.length}`;
+            
+            // Render lại icon Lucide cho phần nội dung mới thêm vào
+            lucide.createIcons();
+        }
+
+        // Hàm kiểm tra và cập nhật trạng thái các nút Điều hướng
+        function updateNavigationButtons() {
+            // Nút "Bước trước"
+            if (activeStep === 0) {
+                btnPrev.classList.add('opacity-0', 'cursor-default');
+                btnPrev.disabled = true;
+            } else {
+                btnPrev.classList.remove('opacity-0', 'cursor-default');
+                btnPrev.disabled = false;
+            }
+
+            // Nút "Bước tiếp theo"
+            if (activeStep === LESSON_STEPS.length - 1) {
+                btnNext.classList.add('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+            }
+        }
+
+        // Hàm chuyển bước
+        function goToStep(index) {
+            if (index >= 0 && index < LESSON_STEPS.length) {
+                activeStep = index;
+                renderSidebar();
+                renderContent();
+                updateNavigationButtons();
+            }
+        }
+
+        // Gắn sự kiện cho 2 nút Prev/Next
+        btnPrev.addEventListener('click', () => goToStep(activeStep - 1));
+        btnNext.addEventListener('click', () => goToStep(activeStep + 1));
+
+        // Khởi tạo lần đầu
+        renderSidebar();
+        renderContent();
+        updateNavigationButtons();
+
+    </script>
+</body>
+</html>
